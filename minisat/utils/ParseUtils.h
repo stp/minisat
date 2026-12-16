@@ -23,6 +23,7 @@ OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWA
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <limits.h>
 
 #include <zlib.h>
 
@@ -94,9 +95,13 @@ static int parseInt(B& in) {
     if      (*in == '-') neg = true, ++in;
     else if (*in == '+') ++in;
     if (*in < '0' || *in > '9') fprintf(stderr, "PARSE ERROR! Unexpected char: %c\n", *in), exit(3);
-    while (*in >= '0' && *in <= '9')
-        val = val*10 + (*in - '0'),
+    while (*in >= '0' && *in <= '9'){
+        int digit = *in - '0';
+        if (val > (INT_MAX - digit) / 10)
+            fprintf(stderr, "PARSE ERROR! Integer out of range\n"), exit(3);
+        val = val*10 + digit;
         ++in;
+    }
     return neg ? -val : val; }
 
 
