@@ -39,6 +39,9 @@ static void readClause(B& in, Solver& S, vec<Lit>& lits) {
         parsed_lit = parseInt(in);
         if (parsed_lit == 0) break;
         var = abs(parsed_lit)-1;
+        // mkLit() computes 2*var+1, which must fit into an int
+        if (var > INT_MAX / 2 - 1)
+            fprintf(stderr, "PARSE ERROR! Variable index out of range: %d\n", parsed_lit), exit(3);
         while (var >= S.nVars()) S.newVar();
         lits.push( (parsed_lit > 0) ? mkLit(var) : ~mkLit(var) );
     }
